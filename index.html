@@ -284,6 +284,9 @@
   }
   .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
+  .chips[hidden]{display:none}
+  .chipnote{margin:10px 16px 0;font-size:10.5px;font-weight:800;color:var(--ink-3);letter-spacing:.2px}
+  .chipnote[hidden]{display:none}
   .chip{
     flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--chip);
     border:1px solid var(--line-2);font-size:12.5px;font-weight:800;color:var(--ink-2);white-space:nowrap;
@@ -1190,6 +1193,8 @@
       <div style="margin:18px 16px 0"><div class="sec-title">📝 내역 <span class="sub" id="lCount">0건</span></div></div>
       <div class="countline" id="spendTop" style="margin-top:8px;font-size:13.5px"></div>
       <div class="chips" id="whoChips" style="padding-top:8px"></div>
+      <div class="chipnote" id="payChipNote" hidden>결제수단으로 보기</div>
+      <div class="chips" id="payChips" style="padding-top:8px" hidden></div>
       <div class="entrylist" id="entryList" style="margin-top:2px"></div>
       <div style="margin:12px 16px 0">
         <button class="btn-wide" id="btnAddEntry" data-act="add-entry">+ 내역 추가 (수입 · 파킹 · 지출)</button>
@@ -1229,6 +1234,12 @@
         <div class="sec-title" style="font-size:14.5px">카테고리별 지출</div>
         <div class="muted" id="lChartCap" style="margin-top:3px">0개 분류</div>
         <div id="lChartRows"></div>
+      </div>
+
+      <div class="chart">
+        <div class="sec-title" style="font-size:14.5px">결제수단별 지출</div>
+        <div class="muted" id="lPayCap" style="margin-top:3px">가계부에 적은 지출 기준</div>
+        <div id="lPayChartRows"></div>
       </div>
 
       <div class="card">
@@ -1393,7 +1404,7 @@
       <div id="enPayWrap">
         <div class="mfg2" style="margin-top:10px">
           <div><label class="mf-l" for="enPay" style="margin-top:0">결제수단</label>
-            <select id="enPay"><option value="card">신용카드</option><option value="cash">체크·현금·이체</option></select>
+            <select id="enPay"><option value="card">신용카드</option><option value="cash">체크·현금</option><option value="kakao">카카오페이</option><option value="transfer">계좌이체</option></select>
           </div>
           <div id="enInstBox"><label class="mf-l" for="enInst" style="margin-top:0">할부</label><select id="enInst"></select></div>
         </div>
@@ -1476,8 +1487,8 @@
   "notes": {
     "meal": "주간·월간·연간으로 넘겨 보며 식단을 관리합니다. 끼니에 냉장고 재료와 사용량을 연결해 두면 완료 체크할 때 재고가 그만큼 줄고 남은 양이 바로 보여요. 끼니 카드의 수정 버튼에서 고치거나 삭제할 수 있습니다.",
     "fridge": "재료마다 총량·남은 양과 구매일·구매처를 적어 두면 보관일수와 유통기한을 확인할 수 있어요. 재료를 누르면 수정·삭제할 수 있고, 남은 양이 0이 되면 자동으로 소진 처리됩니다.",
-    "spend": "이 기간에 적은 수입·지출·비상금 파킹 내역이에요. 카드를 누르면 금액·날짜·결제수단·사용자를 고칠 수 있고, 사람별 칩으로 한 사람 몫만 모아 볼 수 있어요.",
-    "ledger": "가계부는 위에서 고른 기간(주간·월간·연간)에 맞춰 계산됩니다. 총 지출(파킹 제외) = 기간 안의 장보기(냉장고 재고·주문 식품) + 가계부에 적은 지출입니다. 비상금·적금은 지출에 넣지 않고 파킹으로 따로 모읍니다. 냉장고에 넣은 구매는 자동으로 장보기에 잡히므로 같은 건을 가계부에 또 적으면 두 번 잡힙니다. 낱건 내역은 지출 내역 탭에서 봅니다.",
+    "spend": "이 기간에 적은 수입·지출·비상금 파킹 내역이에요. 카드를 누르면 금액·날짜·결제수단·사용자를 고칠 수 있고, 사람별·결제수단별 칩으로 한 사람 몫, 한 결제수단 몫만 모아 볼 수 있어요. 신용카드로 적은 지출만 청구 예정에 잡히고, 카카오페이·계좌이체는 쓴 날 바로 나간 돈으로 봅니다.",
+    "ledger": "가계부는 위에서 고른 기간(주간·월간·연간)에 맞춰 계산됩니다. 총 지출(파킹 제외) = 기간 안의 장보기(냉장고 재고·주문 식품) + 가계부에 적은 지출입니다. 비상금·적금은 가계부에 넣지 않고 파킹으로 따로 모읍니다. 냉장고에 넣은 구매는 자동으로 장보기에 잡히므로 같은 건을 가계부에 또 적으면 두 번 잡힙니다. 결제수단별 지출은 가계부에 직접 적은 지출만 따로 모은 금액이고, 낱건 내역은 지출 내역 탭에서 봅니다.",
     "sum": "불러온 주문과 냉장고에 적은 구매를 구매처별로 묶어 보여줍니다. 집밥(장보기)과 외식이 차지하는 비율을 함께 볼 수 있고, 아래 장보기 자동 집계에서 냉장고·주문에서 모인 금액을 낱건으로 보며 바로 냉장고에 넣을 수 있어요. 음식이 아닌 생활용품은 식재료 그래프에서 빠집니다."
   }
 };
@@ -1499,6 +1510,27 @@
   var LEDGER_KINDS = ['income','save','expense'];
   /* 지출자 3칸 — 라벨은 사용자가 직접 바꿀 수 있다 (기본값은 공개용) */
   var WHO = ['me','partner','shared'];
+  /* 결제수단 — 신용카드(card)만 신카 청구 예정에 잡히고, 나머지는 쓴 날 바로 나간 돈으로 본다 */
+  var PAY = [
+    { key:'card',     name:'신용카드' },
+    { key:'cash',     name:'체크·현금' },
+    { key:'kakao',    name:'카카오페이' },
+    { key:'transfer', name:'계좌이체' }
+  ];
+  var PAY_KEYS = PAY.map(function(p){ return p.key; });
+  var PAY_NAME = {};
+  PAY.forEach(function(p){ PAY_NAME[p.key] = p.name; });
+  function payName(k){ return PAY_NAME[k] || PAY_NAME.cash; }
+  /* 예전 데이터의 'cash'(체크·현금·이체)와 백업 JSON의 여러 표기를 받아 준다 */
+  function normPay(v){
+    var s = String(v == null ? '' : v).trim();
+    if(!s) return 'cash';
+    var low = s.toLowerCase();
+    if(low === 'kakao' || low === 'kakaopay' || low === 'kakao pay' || /카카오|kakao/i.test(s)) return 'kakao';
+    if(low === 'transfer' || low === 'bank' || low === 'banktransfer' || /계좌\s*이체|이체|송금|transfer/i.test(s)) return 'transfer';
+    if(low === 'card' || low === 'credit' || low.indexOf('card') >= 0 || /신용|신카/.test(s)) return 'card';
+    return 'cash';
+  }
   var DEFAULT_LABELS = { me:'나', partner:'배우자', shared:'공용' };
   var INST_OPTS = [0,2,3,4,5,6,7,8,9,10,11,12];
   var PERIODS = {week:'주간', month:'월간', year:'연간'};
@@ -1615,7 +1647,7 @@
       ledger: [], cardAdj: {}, cardCfg: { start: 1, end: 0 },
       userLabels: { me:DEFAULT_LABELS.me, partner:DEFAULT_LABELS.partner, shared:DEFAULT_LABELS.shared },
       dedupe: true,
-      ui: { tab:'meal', cat:'전체', q:'', selDay:'', who:'' }
+      ui: { tab:'meal', cat:'전체', q:'', selDay:'', who:'', pay:'' }
     };
   }
   function slotNorm(s){
@@ -1852,7 +1884,7 @@
       }
       var pay = 'cash';
       var pv = String(x.pay != null ? x.pay : (x.method != null ? x.method : '')).trim();
-      if(kind === 'expense' && (pv === 'card' || /신용|신카|card/i.test(pv))) pay = 'card';
+      if(kind === 'expense' && pv) pay = normPay(pv);
       var inst = Math.round(num(x.inst != null ? x.inst : (x.months != null ? x.months : 0)));
       if(!(inst >= 2 && inst <= 12)) inst = 0;
       if(pay !== 'card') inst = 0;
@@ -1914,7 +1946,8 @@
         cat: typeof p.ui.cat === 'string' ? p.ui.cat : '전체',
         q: typeof p.ui.q === 'string' ? p.ui.q : '',
         selDay: isIso(p.ui.selDay) ? p.ui.selDay : '',
-        who: WHO.indexOf(p.ui.who) >= 0 ? p.ui.who : ''
+        who: WHO.indexOf(p.ui.who) >= 0 ? p.ui.who : '',
+        pay: PAY_KEYS.indexOf(p.ui.pay) >= 0 ? p.ui.pay : ''
       };
     }
     return base;
@@ -2041,6 +2074,9 @@
     var byWho = { me:0, partner:0, shared:0 };
     byWho.me += purchase;
     ledExp.forEach(function(e){ byWho[normWho(e.who)] += num(e.amount); });
+    /* 가계부에 직접 적은 지출의 결제수단별 합계 */
+    var byPay = {};
+    ledExp.forEach(function(e){ var pk = normPay(e.pay); byPay[pk] = (byPay[pk] || 0) + num(e.amount); });
 
     var held = S.inventory.filter(function(i){ return !i.used; });
     var stockValue = sumBy(held, function(i){ return i.price; });
@@ -2056,7 +2092,7 @@
       from:from, to:to, orders:orders,
       online:online, direct:direct, directItems:directItems, directCount:directItems.length, purchase:purchase,
       ledger:led, ledgerExpenses:ledExp, income:income, saving:saving, park:park, parkCount:parkCount,
-      grocery:grocery, dining:dining, expense:expense, spend:spend, ledGrocery:ledGrocery, byWho:byWho,
+      grocery:grocery, dining:dining, expense:expense, spend:spend, ledGrocery:ledGrocery, byWho:byWho, byPay:byPay,
       usedCost:usedCost, usedCount:usedItems.length, undatedUsed:undatedUsed,
       mealCount:mealCount, doneCount:doneCount, rate:rate,
       perMeal:perMeal, perPerson:perPerson, usedPerMeal:usedPerMeal, basis:basis,
@@ -2436,10 +2472,27 @@
         esc(o[1]) + ' ' + (counts[o[0]] || 0) + '</button>';
     }).join('');
     var shown = S.ui.who ? entries.filter(function(e){ return normWho(e.who) === S.ui.who; }) : entries;
+    /* 결제수단 필터 (지출만) */
+    var payCounts = {};
+    PAY_KEYS.forEach(function(k){ payCounts[k] = 0; });
+    entries.forEach(function(e){ if(e.kind === 'expense') payCounts[normPay(e.pay)]++; });
+    var payOn = PAY_KEYS.indexOf(S.ui.pay) >= 0 ? S.ui.pay : '';
+    $('payChipNote').hidden = !entries.length;
+    $('payChips').hidden = !entries.length;
+    $('payChips').innerHTML = [['', '전체']].concat(PAY.map(function(p){ return [p.key, p.name]; })).map(function(o){
+      var n = o[0] ? (payCounts[o[0]] || 0) : (entries.length - inc - sav);
+      var on = payOn === o[0] ? ' on' : '';
+      return '<button class="chip' + on + '" data-act="pay-filter" data-pay="' + o[0] + '">' +
+        esc(o[1]) + ' ' + n + '</button>';
+    }).join('');
+    if(payOn) shown = shown.filter(function(e){ return e.kind === 'expense' && normPay(e.pay) === payOn; });
     if(!entries.length){
       $('entryList').innerHTML = '<p class="empty" style="margin:6px 16px 10px">이 기간에 적은 내역이 없어요.<br>아래 버튼으로 수입·지출을 추가하면 카테고리별 지출에 바로 반영돼요.</p>';
     }else if(!shown.length){
-      $('entryList').innerHTML = '<p class="empty" style="margin:6px 16px 10px">이 기간에 ' + esc(whoLabel(S.ui.who)) + '로 적은 내역이 없어요.</p>';
+      var why = [];
+      if(S.ui.who) why.push(esc(whoLabel(S.ui.who)));
+      if(payOn) why.push(esc(payName(payOn)));
+      $('entryList').innerHTML = '<p class="empty" style="margin:6px 16px 10px">이 기간에 ' + (why.length ? why.join(' · ') + ' 조건에 맞는 ' : '') + '내역이 없어요.</p>';
     }else{
       $('entryList').innerHTML = shown.map(entryRowHtml).join('');
     }
@@ -2452,7 +2505,7 @@
     var badge = wl === 'me' ? '' : '<span class="wbadge">' + esc(whoLabel(wl)) + '</span>';
     var sub = [];
     if(e.memo) sub.push(e.memo);
-    if(e.kind === 'expense') sub.push(e.pay === 'card' ? ('신용카드' + (e.inst >= 2 ? ' ' + e.inst + '개월 할부' : ' 일시불')) : '체크·현금·이체');
+    if(e.kind === 'expense') sub.push(payName(e.pay) + (e.pay === 'card' ? (e.inst >= 2 ? ' ' + e.inst + '개월 할부' : ' 일시불') : ''));
     var sign = e.kind === 'income' ? '+' : (e.kind === 'expense' ? '−' : '');
     var cls = e.kind === 'income' ? ' in' : (e.kind === 'save' ? ' sv' : '');
     return '<div class="erow" data-act="edit-entry" data-id="' + esc(e.id) + '" role="button" tabindex="0">' +
@@ -2592,6 +2645,26 @@
         var w = max ? Math.round(v / max * 100) : 0;
         var pc = a.expense ? Math.round(v / a.expense * 100) : 0;
         return '<div class="crow"><span class="cl">' + esc(k) + '</span>' +
+          '<span class="track"><i class="' + cls[i % 3] + '" style="width:' + w + '%"></i></span>' +
+          '<span class="cv"><b>' + won(v) + '</b><i>' + pc + '%</i></span></div>';
+      }).join('');
+    }
+
+    /* 결제수단별 지출 (가계부에 직접 적은 지출만) */
+    var payKeys = PAY_KEYS.filter(function(k){ return (a.byPay[k] || 0) > 0; });
+    var paySum = 0, payMax = 0;
+    payKeys.forEach(function(k){ paySum += a.byPay[k]; payMax = Math.max(payMax, a.byPay[k]); });
+    $('lPayCap').textContent = payKeys.length
+      ? ('내역에 적은 지출 ' + won(paySum) + ' 기준 · 신용카드만 청구 예정에 잡혀요')
+      : (PERIODS[S.period] + ' 결제수단별 기록 없음');
+    if(!payKeys.length){
+      $('lPayChartRows').innerHTML = '<p class="empty" style="margin:12px 0 2px">이 기간에 결제수단을 골라 적은 지출이 없어요.<br>지출 내역에서 신용카드·카카오페이·계좌이체를 골라 적으면 여기에 모여요.</p>';
+    }else{
+      $('lPayChartRows').innerHTML = payKeys.map(function(k, i){
+        var v = a.byPay[k];
+        var w = payMax ? Math.round(v / payMax * 100) : 0;
+        var pc = paySum ? Math.round(v / paySum * 100) : 0;
+        return '<div class="crow"><span class="cl">' + esc(payName(k)) + '</span>' +
           '<span class="track"><i class="' + cls[i % 3] + '" style="width:' + w + '%"></i></span>' +
           '<span class="cv"><b>' + won(v) + '</b><i>' + pc + '%</i></span></div>';
       }).join('');
@@ -3155,7 +3228,7 @@
     $('enTitle').textContent = e ? '내역 수정' : '내역 추가';
     $('enHint').textContent = e
       ? '금액·분류·결제수단을 고칠 수 있어요.'
-      : '지출은 실제로 쓴 날짜로 적어 주세요. 결제수단을 신용카드로 두면 청구 예정 카드가 따로 계산해요.';
+      : '지출은 실제로 쓴 날짜로 적어 주세요. 신용카드로 적은 지출만 청구 예정 카드에 잡히고, 카카오페이·계좌이체는 쓴 날 바로 나간 돈으로 봐요.';
     var def = todayIso();
     var r = currentRange();
     if(!inRange(def, r.from, r.to)) def = (def > r.to ? r.to : r.from);
@@ -3168,7 +3241,7 @@
     $('enCat').innerHTML = enCatOptions(e ? e.kind : 'expense', e ? e.cat : '');
     $('enCat').value = e ? e.cat : LEDGER[e ? e.kind : 'expense'].cats[0];
     $('enMemo').value = e ? e.memo : '';
-    $('enPay').value = (e && e.pay === 'card') ? 'card' : 'cash';
+    $('enPay').value = normPay(e ? e.pay : 'cash');
     $('enInst').innerHTML = enInstOptions(e ? e.inst : 0);
     $('enInst').value = String(e ? e.inst : 0);
     $('enDel').hidden = !e;
@@ -3196,7 +3269,7 @@
     var memo = $('enMemo').value.trim();
     var pay = 'cash', inst = 0;
     if(kind === 'expense'){
-      pay = ($('enPay').value === 'card') ? 'card' : 'cash';
+      pay = normPay($('enPay').value);
       inst = Math.round(num($('enInst').value));
       if(pay !== 'card' || !(inst >= 2 && inst <= 12)) inst = 0;
     }
@@ -3563,6 +3636,12 @@
     if(act === 'who-filter'){
       var wf = el.getAttribute('data-who');
       S.ui.who = WHO.indexOf(wf) >= 0 ? wf : '';
+      renderAll();
+      return;
+    }
+    if(act === 'pay-filter'){
+      var pf = el.getAttribute('data-pay');
+      S.ui.pay = PAY_KEYS.indexOf(pf) >= 0 ? pf : '';
       renderAll();
       return;
     }
